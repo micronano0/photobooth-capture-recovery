@@ -2,7 +2,7 @@
 
 ## Benutzerhandbuch
 
-Version 0.1.0
+Version 0.1.1
 Stand: 20. Dezember 2026
 Kompatibel mit Photobooth App 9.0.0
 
@@ -417,18 +417,35 @@ Deinstallation nicht gelöscht.
 
 ## 15. Getestete Systeme
 
-- Debian x86-64, Python 3.11, Canon EOS 1000D
-- Raspberry Pi 4, Debian ARM64, Python 3.13,
-  Camera Module 3 und Canon EOS 1000D
+Version 0.1.1 wurde auf einer unveränderten, direkt von PyPI
+installierten Photobooth App 9.0.0 erfolgreich geprüft.
 
-113 automatisierte Tests wurden erfolgreich durchgeführt.
+- 117 automatisierte Tests erfolgreich.
+- Alle 10 praktischen Funktionstests erfolgreich.
+- Installation, Deinstallation und Wiederinstallation erfolgreich.
+- Alle neun Originaldateien nach der Deinstallation
+  bytegenau wiederhergestellt.
+- Plugin-Konfiguration bei der Deinstallation erhalten.
+- Einzelbilder und Collagen bei deaktiviertem Plugin geprüft.
+- Automatische Wiederholungsversuche, leere Fotofelder
+  und manuelle Fehlerbehandlung erfolgreich getestet.
+- Keine zusätzlichen Plugins erforderlich.
 
-Der vollständige Release-Installationszyklus wurde
-auf Debian x86-64 erfolgreich geprüft.
+| Umgebung | Validierung |
+| --- | --- |
+| Debian x86-64, Python 3.11, Canon EOS 1000D | Originalinstallation, Version 0.1.1 |
+| Debian x86-64, Python 3.11 | Angepasste Installation, Version 0.1.0 |
+| Raspberry Pi 4, Debian ARM64, Python 3.13 | Angepasste Installation, Version 0.1.0 |
 
-Auf dem Raspberry Pi wurde die Plugin-Funktion während
-der Entwicklung praktisch getestet. Der endgültige
-Release-Installer wurde dort noch nicht separat geprüft.
+Der vollständige Installationszyklus des Release-Pakets
+0.1.0 wurde auf beiden Plattformen erfolgreich geprüft.
+
+Version 0.1.1 behält die bisherigen Kompatibilitätspatches bei.
+Der Originalsystem-Test erfolgte in einer getrennten
+Installation mit einem auf den Testdienst umgeleiteten Installer.
+
+Andere Kameramodelle und Systemumgebungen sollten
+vor dem produktiven Einsatz separat getestet werden.
 
 ## 16. Einschränkungen
 

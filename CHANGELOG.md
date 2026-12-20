@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.1.1 - 2026-12-20
+
+### Compatibility
+
+- Added support for unmodified Photobooth App 9.0.0
+  installations from PyPI.
+- Added SHA256-based frontend compatibility variants.
+- Added SHA256-based backend compatibility variants.
+- Preserved original gPhoto2 capture-error handling
+  when Capture Recovery is disabled on the original installation.
+- Retained compatibility patches for existing customized installations.
+- Removed dependencies on unrelated frontend modifications
+  from the original-system compatibility variants.
+
+### Validation
+
+- 117 automated tests passed.
+- All 10 practical original-system tests passed.
+- Successful installation, uninstallation and reinstallation.
+- Byte-for-byte restoration of all nine original files.
+- Plugin configuration preserved after uninstallation.
+- Updated English and German documentation.
+
+### Upgrade
+
+Uninstall version 0.1.0 using its original uninstall script
+before installing version 0.1.1.
+
+Existing Capture Recovery settings are retained.
+
+Clear the browser cache after upgrading.
+
+
 ## 0.1.0 - 2026-12-20
 
 Initial release.

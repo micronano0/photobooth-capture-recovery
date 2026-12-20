@@ -1,6 +1,7 @@
 """Portable backend patches for Photobooth Capture Recovery."""
 
 import ast
+import hashlib
 import subprocess
 import tempfile
 
@@ -184,6 +185,19 @@ def patch_backend(name, local):
     ).read_text()
 
     ast.parse(local)
+
+    digest = hashlib.sha256(local.encode()).hexdigest()
+
+    variant = (
+        ROOT / "compatibility" / "backend"
+        / f"{digest}-{name}.py"
+    )
+
+    if variant.is_file():
+        result = variant.read_text()
+        ast.parse(result)
+        return result
+
 
     if local == original:
         ast.parse(patched)
