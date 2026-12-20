@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.1.2 - 2026-12-20
+
+### Compatibility
+
+- Improved modular administration frontend integration.
+- Preserved existing menu entries of supported plugins.
+- Added compatibility with OverlayAnalyzer 1.0.1,
+  Designer 0.12.3 and Live Collage 1.0.1.
+- Retained existing backend and frontend compatibility variants.
+- Retained rejection of unsupported frontend modifications.
+
+### Validation
+
+- Six additional automated frontend compatibility tests passed.
+- All twelve combined practical tests passed.
+- Successful combined installation of all four plugins.
+- Successful reverse-order uninstallation.
+- Byte-identical restoration of all twelve affected
+  Photobooth program files after complete uninstallation.
+- Plugin configuration retained.
+- Updated German and English documentation.
+
+### Upgrade
+
+Uninstall the previous version using its corresponding
+uninstallation script before installing version 0.1.2.
+
+Observe the tested reverse uninstallation order when
+multiple plugins are installed.
+
+Clear the browser cache and restart the browser.
+
+Version 0.1.2 has not yet been retested on ARM64.
+
+
 ## 0.1.1 - 2026-12-20
 
 ### Compatibility

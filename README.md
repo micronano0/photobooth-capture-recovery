@@ -1,4 +1,4 @@
-# Photobooth Capture Recovery
+# Photobooth Capture Recovery 0.1.2
 
 **Keep your collage alive, even when a photo capture fails.**
 
@@ -221,3 +221,59 @@ and the installer redirected to its separate service.
 Other camera models and environments may require
 additional testing.
 
+
+## Version 0.1.2 - Compatibility with multiple plugins
+
+Version 0.1.2 improves the modular integration of Capture Recovery
+into the original Photobooth App 9.0.0 administration interface.
+
+The installer preserves the administration menu entries and
+integration code of the other supported plugins.
+
+Tested installation order:
+
+1. OverlayAnalyzer 1.0.1
+2. Designer 0.12.3
+3. Live Collage 1.0.1
+4. Capture Recovery 0.1.2
+
+All plugins are independent extensions.
+
+All six additional automated frontend compatibility tests passed.
+
+All twelve combined practical tests passed, including normal
+single-image capture, collage capture, live collage preview,
+induced capture failure, recovery and subsequent normal operation.
+
+After uninstalling all four plugins in reverse order, all twelve
+affected Photobooth program files were restored byte-for-byte.
+
+Other installation and uninstallation orders have not been
+explicitly tested.
+
+Unsupported frontend modifications may still prevent installation.
+
+### Updating Capture Recovery
+
+Uninstall the previous version using its corresponding
+uninstallation script before installing version 0.1.2.
+
+Capture Recovery must be uninstalled before removing or updating
+Live Collage Preview when both plugins are installed.
+
+Observe the tested reverse uninstallation order.
+
+Clear the browser cache and restart the browser after installation,
+uninstallation or updating.
+
+Existing configuration files are retained.
+
+### Test environment
+
+Version 0.1.2 was tested with official Photobooth App 9.0.0
+on Debian x86-64, Python 3.11.2 and Canon EOS 1000D.
+
+The isolated test installation used a redirected Python installer.
+
+Previous Raspberry Pi tests refer to version 0.1.0.
+Version 0.1.2 has not yet been retested on ARM64.

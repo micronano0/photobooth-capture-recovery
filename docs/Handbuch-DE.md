@@ -2,7 +2,7 @@
 
 ## Benutzerhandbuch
 
-Version 0.1.1
+Version 0.1.2
 Stand: 20. Dezember 2026
 Kompatibel mit Photobooth App 9.0.0
 
@@ -465,3 +465,68 @@ MIT-Lizenz.
 Photobooth Capture Recovery ist eine unabhängige
 Community-Erweiterung für die Photobooth App.
 
+
+## Version 0.1.2 - Kompatibilität mit mehreren Plugins
+
+Version 0.1.2 verbessert die modulare Integration von
+Capture Recovery in die Administration der offiziellen
+Photobooth-App 9.0.0.
+
+Die Menüeinträge und Integrationsdateien der anderen
+unterstützten Plugins bleiben erhalten.
+
+Getestete Installationsreihenfolge:
+
+1. OverlayAnalyzer 1.0.1
+2. Designer 0.12.3
+3. Live Collage 1.0.1
+4. Capture Recovery 0.1.2
+
+Alle Plugins sind eigenständige Erweiterungen.
+
+Alle sechs zusätzlichen automatisierten Frontend-
+Kompatibilitätstests waren erfolgreich.
+
+Alle zwölf gemeinsamen Praxistests waren erfolgreich,
+einschließlich Einzelbild, Collage, Live-Collagenvorschau,
+provoziertem Aufnahmefehler, Fehlerwiederherstellung
+und anschließendem Normalbetrieb.
+
+Nach der vollständigen Deinstallation aller vier Plugins
+in umgekehrter Reihenfolge wurden alle zwölf betroffenen
+Photobooth-Programmdateien bytegenau wiederhergestellt.
+
+Andere Installations- und Deinstallationsreihenfolgen
+wurden nicht ausdrücklich getestet.
+
+Nicht unterstützte Frontend-Modifikationen können
+weiterhin eine Installation verhindern.
+
+### Aktualisierung von Capture Recovery
+
+Die bisherige Version zuerst mit ihrem zugehörigen
+Deinstallationsskript entfernen.
+
+Danach Version 0.1.2 installieren.
+
+Bei gemeinsamer Verwendung mit Live Collage Preview
+muss Capture Recovery vor dessen Deinstallation oder
+Aktualisierung entfernt werden.
+
+Die getestete umgekehrte Deinstallationsreihenfolge beachten.
+
+Nach Installation, Deinstallation oder Aktualisierung
+den Browser-Cache leeren und den Browser neu starten.
+
+Vorhandene Konfigurationsdateien bleiben erhalten.
+
+### Testumgebung
+
+Version 0.1.2 wurde mit der offiziellen Photobooth-App 9.0.0
+unter Debian x86-64, Python 3.11.2 und Canon EOS 1000D getestet.
+
+Im isolierten Testsystem wurde der Python-Installer
+auf den separaten Testdienst umgeleitet.
+
+Die bisherigen Raspberry-Pi-Tests beziehen sich auf Version 0.1.0.
+Ein erneuter ARM64-Test der Version 0.1.2 steht noch aus.
