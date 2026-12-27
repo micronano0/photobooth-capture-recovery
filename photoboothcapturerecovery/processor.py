@@ -126,7 +126,7 @@ class RecoveryCollageProcessor(JobModelCollage):
             if (
                 not retry_safe
                 and self.recovery.failures
-                < self.recovery.config.retry.max_retries
+                < self.recovery.settings.max_retries
             ):
                 logger.info(
                     "[CaptureRecovery] Checking camera before retry"

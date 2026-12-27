@@ -8,10 +8,11 @@ class ManualRecovery:
     def __init__(self):
         self._condition = Condition()
         self._stopping = False
+        self._allowed_decisions = self.VALID_DECISIONS
         self._request_id = None
         self._decision = None
 
-    def begin(self):
+    def begin(self, media_type="collage"):
         with self._condition:
             if self._stopping:
                 raise RuntimeError("Manual recovery is stopping")
@@ -20,6 +21,11 @@ class ManualRecovery:
                 raise RuntimeError(
                     "Manual recovery already active"
                 )
+
+            if media_type == "image":
+                self._allowed_decisions = ("retry", "abort")
+            else:
+                self._allowed_decisions = self.VALID_DECISIONS
 
             self._request_id = uuid4().hex
             self._decision = None
@@ -34,6 +40,7 @@ class ManualRecovery:
                     and self._decision is None
                 ),
                 "request_id": self._request_id,
+                "allowed_decisions": list(self._allowed_decisions),
             }
 
     def submit(self, request_id, decision):
@@ -46,6 +53,9 @@ class ManualRecovery:
                 or request_id != self._request_id
                 or self._decision is not None
             ):
+                return False
+
+            if decision not in self._allowed_decisions:
                 return False
 
             self._decision = decision

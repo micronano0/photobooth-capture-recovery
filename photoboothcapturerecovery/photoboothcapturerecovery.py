@@ -7,7 +7,7 @@ from .config import PhotoboothCaptureRecoveryConfig
 
 logger = logging.getLogger(__name__)
 
-VERSION = "0.1.2"
+VERSION = "0.2.0"
 
 _active_config = None
 

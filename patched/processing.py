@@ -189,7 +189,9 @@ class ProcessingService(BaseService):
                             manual_recovery,
                         )
 
-                        request_id = manual_recovery.begin()
+                        request_id = manual_recovery.begin(
+                            self._workflow_jobmodel._media_type
+                        )
 
                         logger.info(
                             "[CaptureRecovery] Waiting for manual decision: %s",
@@ -233,6 +235,7 @@ class ProcessingService(BaseService):
                             job.recovery.config,
                             notification_event,
                             include_recovery=include_recovery,
+                            media_type=job.recovery.media_type,
                         )
 
                     if recovery_action == RecoveryAction.ABORT:
@@ -248,7 +251,7 @@ class ProcessingService(BaseService):
                     if recovery_action == RecoveryAction.RETRY:
                         delay = (
                             self._workflow_jobmodel
-                            .recovery.config.retry.retry_delay
+                            .recovery.settings.retry_delay
                         )
 
                         logger.info(
@@ -257,7 +260,7 @@ class ProcessingService(BaseService):
                         )
 
                     # Wait for camera recovery before the next countdown.
-                    if not self._workflow_jobmodel.recovery_slots.finished:
+                    if not self._workflow_jobmodel.sm_cond_all_captures_done():
                         logger.info(
                             "[CaptureRecovery] Checking camera before countdown"
                         )
@@ -279,6 +282,20 @@ class ProcessingService(BaseService):
                             logger.warning(
                                 "[CaptureRecovery] Camera not ready before countdown"
                             )
+
+                            if job._media_type == "image":
+                                notify(
+                                    job.recovery.config,
+                                    "abort",
+                                    media_type="image",
+                                )
+
+                                logger.warning(
+                                    "[CaptureRecovery] Image job aborted: camera not ready"
+                                )
+
+                                job._status_sm.send("abort")
+                                continue
 
                     send_recovery_notification()
 
@@ -327,7 +344,7 @@ class ProcessingService(BaseService):
 
         recovery_config = None
 
-        if action_type == "collage":
+        if action_type in ("collage", "image"):
             try:
                 from photoboothcapturerecovery.photoboothcapturerecovery import (
                     get_recovery_config,
@@ -341,20 +358,41 @@ class ProcessingService(BaseService):
         if (
             recovery_config is not None
             and recovery_config.common.plugin_enabled
+            and (
+                (
+                    action_type == "collage"
+                    and recovery_config.collage.enabled
+                )
+                or (
+                    action_type == "image"
+                    and recovery_config.single_image.enabled
+                )
+            )
             and self._acquisition_service.supports_capture_recovery()
         ):
             from photoboothcapturerecovery.processor import (
                 RecoveryCollageProcessor,
             )
 
-            jobmodel = RecoveryCollageProcessor(
+            if action_type == "image":
+                from photoboothcapturerecovery.image_processor import (
+                    RecoveryImageProcessor,
+                )
+
+                processor_class = RecoveryImageProcessor
+
+            else:
+                processor_class = RecoveryCollageProcessor
+
+            jobmodel = processor_class(
                 configuration_set=configuration_set,
                 acquisition_service=self._acquisition_service,
                 recovery_config=recovery_config,
             )
 
             logger.info(
-                "[CaptureRecovery] Recovery collage processor selected"
+                "[CaptureRecovery] Recovery %s processor selected",
+                action_type,
             )
 
         else:

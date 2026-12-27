@@ -1,38 +1,58 @@
 # Changelog
 
-## 0.1.2 - 2026-12-20
+## 0.2.0 - 2026-12-27
 
-### Compatibility
+### Added
 
-- Improved modular administration frontend integration.
-- Preserved existing menu entries of supported plugins.
-- Added compatibility with OverlayAnalyzer 1.0.1,
-  Designer 0.12.3 and Live Collage 1.0.1.
-- Retained existing backend and frontend compatibility variants.
-- Retained rejection of unsupported frontend modifications.
+- Single-image capture recovery.
+- Automatic and manual single-image retries.
+- Manual and automatic single-image abort.
+- Independent activation and retry settings for both capture types.
+- Unified administration pages for Single Image and Collage.
+- Automatic migration of legacy configuration settings.
+- Legacy configuration fields restored during uninstallation.
+- WebSocket LiveView recovery waiting period.
+- Restoration of a previously active production kiosk.
+- 12 automated single-image regression tests.
+
+### Improved
+
+- Manual recovery dialog adapts to the capture type.
+- Single-image sessions cannot skip a failed photo.
+- Notification settings are independent for each capture type.
+- Temporary camera recovery no longer immediately triggers
+  the original LiveView error in the tested scenario.
+- WebSocket disconnect handling.
+- German and English administration translations.
 
 ### Validation
 
-- Six additional automated frontend compatibility tests passed.
-- All twelve combined practical tests passed.
-- Successful combined installation of all four plugins.
-- Successful reverse-order uninstallation.
-- Byte-identical restoration of all twelve affected
-  Photobooth program files after complete uninstallation.
-- Plugin configuration retained.
-- Updated German and English documentation.
+- Production upgrade from 0.1.2 verified.
+- Automatic production kiosk restoration verified.
+- Manual browser cache clearing may be required after upgrading.
+
+- Single-image practical tests passed on Debian x86-64
+  with Canon EOS 1000D.
+- Automatic retry, manual retry and abort verified.
+- Successful LiveView recovery confirmed in application logs.
+- Configuration migration checks passed.
+- Python and JavaScript syntax checks passed.
 
 ### Upgrade
 
-Uninstall the previous version using its corresponding
-uninstallation script before installing version 0.1.2.
+Uninstall the previous version with its original uninstall
+script before installing version 0.2.0.
 
-Observe the tested reverse uninstallation order when
-multiple plugins are installed.
+Existing collage settings are migrated automatically.
+Single-image recovery is disabled by default.
 
-Clear the browser cache and restart the browser.
+### Known limitations
 
-Version 0.1.2 has not yet been retested on ARM64.
+- Final collage regression test was not repeated.
+- Permanent camera failure was not practically retested.
+- Raspberry Pi validation of version 0.2.0 remains open.
+- Forced installer rollback has not yet been practically tested.
+- Older versions may discard newer configuration fields.
 
 
 ## 0.1.1 - 2026-12-20

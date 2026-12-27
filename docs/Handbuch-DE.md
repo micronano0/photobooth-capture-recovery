@@ -2,8 +2,8 @@
 
 ## Benutzerhandbuch
 
-Version 0.1.2
-Stand: 20. Dezember 2026
+Version 0.2.0
+Stand: 27. Dezember 2026
 Kompatibel mit Photobooth App 9.0.0
 
 ---
@@ -24,6 +24,12 @@ Ersatzaktionen.
 Bereits erfolgreich aufgenommene Fotos bleiben erhalten.
 
 ## 2. Funktionsumfang
+
+- Wiederherstellung fehlgeschlagener Einzelbilder
+- Getrennte Einstellungen für Einzelbilder und Collagen
+- Unabhängige Aktivierung beider Aufnahmearten
+- Verbesserte WebSocket-LiveView-Wiederherstellung
+- Automatische Migration bisheriger Einstellungen
 
 - Automatische Wiederholung fehlgeschlagener Aufnahmen
 - Einstellbare Anzahl der Wiederholungsversuche
@@ -120,7 +126,27 @@ Den Bereich Capture Recovery auswählen.
 
 Nach dem Aktivieren des Plugins die Einstellungen speichern.
 
-### 5.2 Wiederholungsversuche
+### 5.2 Einzelbild und Collage
+
+Die Administration besteht aus vier Bereichen:
+
+- Allgemein
+- Einzelbild
+- Collage
+- Benachrichtigungen
+
+Der Hauptschalter unter Allgemein muss aktiviert sein.
+Zusaetzlich muss die gewünschte Aufnahmeart aktiviert sein.
+
+Bei einer Neuinstallation ist der Hauptschalter deaktiviert.
+Einzelbild-Recovery ist standardmäßig deaktiviert,
+Collagen-Recovery standardmäßig aktiviert.
+
+Beide Aufnahmearten besitzen eigene Einstellungen für
+Wiederholungsversuche, Wartezeit, Benachrichtigungen
+und Ersatzstrategie.
+
+### 5.3 Wiederholungsversuche
 
 | Einstellung | Standard | Wertebereich |
 | --- | --- | --- |
@@ -142,6 +168,25 @@ Wiederholungsversuch unterbleiben, wenn der Zustand
 der Kamera keine sichere Wiederholung erlaubt.
 
 ## 6. Ersatzaktionen
+
+### Einzelbild
+
+Nach Ausschöpfen der automatischen Wiederholungen
+stehen zwei Ersatzstrategien zur Verfügung:
+
+- Manuell: Dialog mit Wiederholen und Abbrechen.
+- Abbrechen: Fotosession automatisch beenden.
+
+Einzelbilder können nicht übersprungen oder durch
+Ersatzbilder beziehungsweise vorherige Fotos ersetzt werden.
+
+Bei manueller Wiederholung wird der Wiederholungszähler
+zurueckgesetzt.
+
+### Collage
+
+Die folgenden bisherigen Ersatzstrategien gelten
+ausschließlich für Collagen.
 
 Wenn keine weiteren automatischen Wiederholungen möglich
 sind, wird die konfigurierte Ersatzaktion angewendet.
@@ -199,6 +244,10 @@ Die aktuelle Collagensession wird beendet, wenn keine
 weiteren automatischen Wiederholungen möglich sind.
 
 ## 7. Benachrichtigungen
+
+Die Anzeige von Benachrichtigungen kann für Einzelbilder
+und Collagen getrennt aktiviert werden.
+Die individuellen Meldungstexte werden gemeinsam verwendet.
 
 Für verschiedene Ereignisse können individuelle
 Meldungstexte hinterlegt werden.
@@ -284,6 +333,20 @@ Bei der getesteten Canon EOS 1000D wurden nach einer
 USB-Wiederverbindung gelegentlich zusätzliche mechanische
 Kamerabewegungen beobachtet.
 
+### 9.1 LiveView-Wiederherstellung
+
+Waehrend einer erkannten Kamera-Wiederherstellung
+wartet die WebSocket-LiveView zusätzlich auf neue Bilder.
+
+Die zusätzliche Wartezeit beträgt nominell 15 Sekunden.
+Ein laufender Frame-Abruf kann diese Zeit verlängern.
+
+Bei erfolgreicher Wiederherstellung soll die ursprüngliche
+rote LiveView-Fehlermeldung ausbleiben.
+
+Bei anhaltendem Kamerafehler bleibt die ursprüngliche
+Fehlerbehandlung vorgesehen.
+
 ## 10. Live Collage Preview
 
 Capture Recovery unterstützt das Plugin
@@ -328,6 +391,22 @@ Anschließend den Browser-Cache leeren.
 
 ## 12. Aktualisierung
 
+### Capture Recovery aktualisieren
+
+Zuerst die bisherige Plugin-Version mit ihrem eigenen
+Deinstallationsskript entfernen.
+
+Anschließend Version 0.2.0 installieren.
+
+Die bisherigen Collagen-Einstellungen werden automatisch
+in die neue Konfigurationsstruktur übernommen.
+
+Vor einem Downgrade die Konfiguration separat sichern.
+Ältere Versionen können neue Einstellungen beim
+Speichern verwerfen.
+
+### Photobooth aktualisieren
+
 Vor einer Aktualisierung der Photobooth App:
 
 1. Capture Recovery deinstallieren.
@@ -353,7 +432,7 @@ systemctl --user status photobooth-app.service
 ### Plugin reagiert nicht auf Aufnahmefehler
 
 - Prüfen, ob das Plugin aktiviert ist.
-- Prüfen, ob eine Collagensession verwendet wird.
+- Prüfen, ob die jeweilige Aufnahmeart aktiviert ist.
 - Kamera-Backend überprüfen.
 - Einstellungen speichern.
 
@@ -450,7 +529,7 @@ vor dem produktiven Einsatz separat getestet werden.
 ## 16. Einschränkungen
 
 - Ausschließlich Photobooth App 9.0.0
-- Fehlerbehandlung für Collagensessions
+- Fehlerbehandlung für Einzelbilder und Collagen
 - Andere Kamera-Backends wurden nicht validiert
 - Kamerawiederherstellung ist hardwareabhängig
 - Lokale Änderungen können Kompatibilitätskonflikte verursachen
@@ -466,67 +545,75 @@ Photobooth Capture Recovery ist eine unabhängige
 Community-Erweiterung für die Photobooth App.
 
 
-## Version 0.1.2 - Kompatibilität mit mehreren Plugins
 
-Version 0.1.2 verbessert die modulare Integration von
-Capture Recovery in die Administration der offiziellen
-Photobooth-App 9.0.0.
+---
 
-Die Menüeinträge und Integrationsdateien der anderen
-unterstützten Plugins bleiben erhalten.
+## 18. Validierung der Version 0.2.0
 
-Getestete Installationsreihenfolge:
+Getestet auf Debian x86-64, Python 3.11,
+Photobooth App 9.0.0 und Canon EOS 1000D.
 
-1. OverlayAnalyzer 1.0.1
-2. Designer 0.12.3
-3. Live Collage 1.0.1
-4. Capture Recovery 0.1.2
+- 12 automatisierte Einzelbild-Regressionstests bestanden.
+- Automatische Wiederholung praktisch erfolgreich getestet.
+- Manuelle Wiederholung und Abbruch erfolgreich getestet.
+- Automatischer Abbruch erfolgreich getestet.
+- Konfigurationsmigration und unabhängige Einstellungen
+  durch technische Tests geprüft.
+- Python- und JavaScript-Syntax erfolgreich geprüft.
+- LiveView-Wiederherstellung praktisch bestätigt.
+- Installation und Deinstallation im Testsystem geprüft.
 
-Alle Plugins sind eigenständige Erweiterungen.
+Die Testergebnisse in Kapitel 15 beziehen sich auf
+frühere Plugin-Versionen.
 
-Alle sechs zusätzlichen automatisierten Frontend-
-Kompatibilitätstests waren erfolgreich.
+### Verbleibende Testeinschränkungen
 
-Alle zwölf gemeinsamen Praxistests waren erfolgreich,
-einschließlich Einzelbild, Collage, Live-Collagenvorschau,
-provoziertem Aufnahmefehler, Fehlerwiederherstellung
-und anschließendem Normalbetrieb.
+Nach den letzten Konfigurations- und LiveView-Änderungen
+wurde kein vollständiger Collagen-Praxistest wiederholt.
 
-Nach der vollständigen Deinstallation aller vier Plugins
-in umgekehrter Reihenfolge wurden alle zwölf betroffenen
-Photobooth-Programmdateien bytegenau wiederhergestellt.
+Ein dauerhafter Kameraausfall wurde mit dem letzten
+LiveView-Patch nicht erneut praktisch getestet.
 
-Andere Installations- und Deinstallationsreihenfolgen
-wurden nicht ausdrücklich getestet.
+Die Version 0.2.0 wurde noch nicht auf Raspberry Pi getestet.
 
-Nicht unterstützte Frontend-Modifikationen können
-weiterhin eine Installation verhindern.
+Ein erzwungener Installer-Rollback wurde noch nicht
+praktisch getestet.
 
-### Aktualisierung von Capture Recovery
+## 19. Kiosk-Systeme
 
-Die bisherige Version zuerst mit ihrem zugehörigen
-Deinstallationsskript entfernen.
+Der Installer erkennt einen zuvor aktiven Benutzerdienst
+photobooth-kiosk.service und startet diesen nach dem
+Neustart der Photobooth-App wieder.
 
-Danach Version 0.1.2 installieren.
+War der Kiosk nicht aktiv oder ist der Dienst nicht
+vorhanden, wird er nicht zusätzlich gestartet.
 
-Bei gemeinsamer Verwendung mit Live Collage Preview
-muss Capture Recovery vor dessen Deinstallation oder
-Aktualisierung entfernt werden.
+Andere Kiosk-Konfigurationen müssen gegebenenfalls
+manuell neu gestartet werden.
 
-Die getestete umgekehrte Deinstallationsreihenfolge beachten.
+Eine Browser-Cache-Bereinigung bleibt empfohlen.
 
-Nach Installation, Deinstallation oder Aktualisierung
-den Browser-Cache leeren und den Browser neu starten.
+---
 
-Vorhandene Konfigurationsdateien bleiben erhalten.
+## 20. Produktive Installation
 
-### Testumgebung
+Version 0.2.0 wurde erfolgreich auf einer angepassten
+produktiven Photobooth-App-9.0.0-Installation unter
+Debian x86-64 mit Python 3.11 installiert.
 
-Version 0.1.2 wurde mit der offiziellen Photobooth-App 9.0.0
-unter Debian x86-64, Python 3.11.2 und Canon EOS 1000D getestet.
+- Aktualisierung von Version 0.1.2 erfolgreich.
+- Automatische Kiosk-Wiederherstellung bestätigt.
+- Photobooth-Weboberfläche erreichbar.
+- Rclone-RC-Schnittstelle weiterhin erreichbar.
+- Keine fehlerhaften systemd-Dienste.
 
-Im isolierten Testsystem wurde der Python-Installer
-auf den separaten Testdienst umgeleitet.
+### Manuelle Browser-Cache-Bereinigung
 
-Die bisherigen Raspberry-Pi-Tests beziehen sich auf Version 0.1.0.
-Ein erneuter ARM64-Test der Version 0.1.2 steht noch aus.
+Trotz automatischem Kiosk-Neustart kann nach einer
+Aktualisierung eine manuelle Cache-Bereinigung
+erforderlich sein.
+
+Werden deutsche und englische Texte gemischt angezeigt,
+den Browser-Cache manuell leeren und die Seite neu laden.
+
+Die Raspberry-Pi-Validierung von 0.2.0 steht noch aus.

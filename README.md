@@ -1,12 +1,21 @@
-# Photobooth Capture Recovery 0.1.2
+# Photobooth Capture Recovery
 
-**Keep your collage alive, even when a photo capture fails.**
+**Keep your photo session alive, even when a camera capture fails.**
 
-A plugin for Photobooth App 9.0.0 that allows collage sessions
-to continue after a failed camera capture instead of losing
-the entire collage.
+Version 0.2.0
+
+A plugin for Photobooth App 9.0.0 providing automatic
+camera recovery and configurable error handling for
+single-image and collage sessions.
 
 ## Features
+
+- Single-image capture recovery
+- Independent single-image and collage settings
+- Separate activation switches for both capture types
+- Improved WebSocket LiveView recovery
+- Automatic migration of previous configurations
+- Restoration of a previously active systemd kiosk
 
 - Automatic capture retries
 - Configurable number of retries and retry delay
@@ -22,6 +31,14 @@ the entire collage.
 - Automatic backups and rollback
 
 ## How it works
+
+Single-image sessions support automatic retries,
+manual retry and abort. Replacement images, previous
+photos and empty slots are available for collages only.
+
+During tracked camera recovery, WebSocket LiveView
+can wait for the camera instead of immediately
+displaying the original stream error.
 
 If a photo capture fails during a collage session,
 Capture Recovery attempts to recover the camera and
@@ -84,6 +101,18 @@ and restarts Photobooth automatically.
 Clear the browser cache after installation.
 A full browser restart is recommended for kiosk systems.
 
+## Upgrading from an earlier release
+
+Uninstall the previous version using its own uninstall
+script before installing version 0.2.0.
+
+Existing collage retry and fallback settings are migrated
+automatically. Single-image recovery is disabled by default.
+
+Keep a backup of your configuration before downgrading.
+Older versions do not support independent activation
+switches and may discard newer settings when saving.
+
 ## Configuration
 
 Open the Photobooth administration interface and
@@ -91,7 +120,18 @@ select **Capture Recovery**.
 
 The plugin is disabled by default on a fresh installation.
 
-Enable the plugin and configure:
+The administration interface contains four sections:
+
+- General
+- Single Image
+- Collage
+- Notifications
+
+Enable the master switch and the desired capture type.
+Each capture type has independent retry, delay,
+notification and fallback settings.
+
+Configure:
 
 - Automatic retries
 - Retry delay
@@ -146,7 +186,7 @@ Test environments:
 | Debian x86-64, Python 3.11 | Canon EOS 1000D, gPhoto2 |
 | Raspberry Pi 4, Debian ARM64, Python 3.13 | Raspberry Pi Camera Module 3 and Canon EOS 1000D |
 
-Validation:
+Historical validation of earlier releases:
 
 - 117 automated tests passed
 - Practical collage recovery tests
@@ -160,7 +200,7 @@ Validation:
 
 - This release targets Photobooth App 9.0.0 only.
 - Other Photobooth versions are not supported.
-- Capture Recovery currently focuses on collage sessions.
+- Recovery supports single-image and collage sessions.
 - Other capture backends have not been validated.
 - Camera recovery requires the camera to become available again.
 - Recovery behaviour may depend on camera hardware and drivers.
@@ -222,58 +262,55 @@ Other camera models and environments may require
 additional testing.
 
 
-## Version 0.1.2 - Compatibility with multiple plugins
 
-Version 0.1.2 improves the modular integration of Capture Recovery
-into the original Photobooth App 9.0.0 administration interface.
+---
 
-The installer preserves the administration menu entries and
-integration code of the other supported plugins.
+## Version 0.2.0 validation
 
-Tested installation order:
+Tested on Debian x86-64, Python 3.11,
+Photobooth App 9.0.0 and Canon EOS 1000D.
 
-1. OverlayAnalyzer 1.0.1
-2. Designer 0.12.3
-3. Live Collage 1.0.1
-4. Capture Recovery 0.1.2
+- 12 automated single-image regression tests passed.
+- Python and JavaScript syntax checks passed.
+- Automatic single-image retry tested successfully.
+- Manual retry and abort tested successfully.
+- Automatic abort tested successfully.
+- Configuration migration and round-trip checks passed.
+- Independent capture-type settings verified by model tests.
+- WebSocket LiveView recovery confirmed in practical testing.
+- Installation and uninstallation tested in an isolated system.
 
-All plugins are independent extensions.
+### Remaining test limitations
 
-All six additional automated frontend compatibility tests passed.
+- No repeated full collage test after the final configuration
+  and LiveView changes.
+- Permanent camera failure after the final LiveView change
+  has not been practically tested.
+- Version 0.2.0 has not yet been validated on Raspberry Pi.
+- Forced installer rollback has not yet been practically tested.
+- Historical test counts refer to earlier releases.
 
-All twelve combined practical tests passed, including normal
-single-image capture, collage capture, live collage preview,
-induced capture failure, recovery and subsequent normal operation.
+---
 
-After uninstalling all four plugins in reverse order, all twelve
-affected Photobooth program files were restored byte-for-byte.
+## Production validation
 
-Other installation and uninstallation orders have not been
-explicitly tested.
+Version 0.2.0 was successfully installed on a customized
+production Photobooth App 9.0.0 installation on Debian
+x86-64 with Python 3.11.
 
-Unsupported frontend modifications may still prevent installation.
+- Upgrade from Capture Recovery 0.1.2 successful.
+- Automatic restoration of the active kiosk verified.
+- Photobooth web interface available.
+- Existing Rclone Recovery RC interface operational.
+- No failed systemd services.
 
-### Updating Capture Recovery
+### Browser cache
 
-Uninstall the previous version using its corresponding
-uninstallation script before installing version 0.1.2.
+Manual browser cache clearing may be required after
+upgrading, even if the kiosk restarts automatically.
 
-Capture Recovery must be uninstalled before removing or updating
-Live Collage Preview when both plugins are installed.
+If the administration interface displays a mixture of
+English and German labels, clear the browser cache
+manually and reload the page.
 
-Observe the tested reverse uninstallation order.
-
-Clear the browser cache and restart the browser after installation,
-uninstallation or updating.
-
-Existing configuration files are retained.
-
-### Test environment
-
-Version 0.1.2 was tested with official Photobooth App 9.0.0
-on Debian x86-64, Python 3.11.2 and Canon EOS 1000D.
-
-The isolated test installation used a redirected Python installer.
-
-Previous Raspberry Pi tests refer to version 0.1.0.
-Version 0.1.2 has not yet been retested on ARM64.
+Raspberry Pi validation of version 0.2.0 remains open.

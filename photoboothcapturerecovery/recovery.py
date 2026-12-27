@@ -20,8 +20,14 @@ class RecoveryDecision:
 
 
 class CaptureRecovery:
-    def __init__(self, config):
+    def __init__(self, config, media_type="collage"):
         self.config = config
+        self.media_type = media_type
+        self.settings = (
+            config.single_image
+            if media_type == "image"
+            else config.collage
+        )
         self.failures = 0
         self.previous_photo: Path | None = None
 
@@ -38,22 +44,22 @@ class CaptureRecovery:
     def capture_failed(self, *, retry_safe=True) -> RecoveryDecision:
         self.failures += 1
 
-        if not self.config.common.plugin_enabled:
+        if not self.config.common.plugin_enabled or not self.settings.enabled:
             return RecoveryDecision(
                 RecoveryAction.ABORT,
                 self.failures,
             )
 
-        if retry_safe and self.failures <= self.config.retry.max_retries:
+        if retry_safe and self.failures <= self.settings.max_retries:
             return RecoveryDecision(
                 RecoveryAction.RETRY,
                 self.failures,
             )
 
-        mode = self.config.fallback.mode
+        mode = self.settings.fallback_mode
 
         if mode == "replacement":
-            image = self.config.fallback.replacement_image
+            image = self.settings.replacement_image
 
             if image and Path(image).is_file():
                 return RecoveryDecision(

@@ -29,6 +29,8 @@ from patch_compatibility import (
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "photoboothcapturerecovery"
 SERVICE = "photobooth-app.service"
+KIOSK_SERVICE = "photobooth-kiosk.service"
+
 VERSION = "9.0.0"
 
 SITE = Path(sysconfig.get_paths()["purelib"])
@@ -40,6 +42,28 @@ def run(*args):
     return subprocess.check_output(
         args, text=True
     ).strip()
+
+
+def kiosk_is_active():
+    if SERVICE != "photobooth-app.service":
+        return False
+
+    return subprocess.run(
+        ["systemctl", "--user", "is-active", "--quiet", KIOSK_SERVICE],
+        check=False,
+    ).returncode == 0
+
+
+def restore_kiosk(was_active):
+    if not was_active:
+        return
+
+    subprocess.run(
+        ["systemctl", "--user", "start", KIOSK_SERVICE],
+        check=True,
+    )
+
+    print("OK - Photobooth kiosk restored")
 
 
 def restart():
@@ -121,6 +145,78 @@ def environment():
     return data
 
 
+def upgrade_config(config):
+    """Convert legacy configuration to the current structure."""
+
+    config = dict(config)
+
+    config.setdefault("common", {"plugin_enabled": False})
+
+    config.setdefault("single_image", {
+        "enabled": False,
+        "max_retries": 2,
+        "retry_delay": 2.0,
+        "show_notification": True,
+        "fallback_mode": "manual",
+    })
+
+    collage = dict(config.get("collage") or {})
+
+    retry = config.pop("retry", {})
+    fallback = config.pop("fallback", {})
+
+    collage.setdefault("enabled", True)
+    collage.setdefault("max_retries", 2)
+    collage.setdefault("retry_delay", 2.0)
+    collage.setdefault("show_notification", True)
+    collage.setdefault("fallback_mode", "manual")
+    collage.setdefault("replacement_image", None)
+
+    for key in ("max_retries", "retry_delay", "show_notification"):
+        if key in retry:
+            collage[key] = retry[key]
+
+    if "mode" in fallback:
+        collage["fallback_mode"] = fallback["mode"]
+
+    if "replacement_image" in fallback:
+        collage["replacement_image"] = fallback["replacement_image"]
+
+    config["collage"] = collage
+
+    config.setdefault("notifications", {
+        "retry": None,
+        "previous": None,
+        "replacement": None,
+        "empty": None,
+        "recovery": None,
+        "manual": None,
+        "abort": None,
+    })
+
+    return config
+
+
+def downgrade_config(config):
+    """Provide legacy fields while retaining current settings."""
+
+    config = upgrade_config(config)
+    collage = config["collage"]
+
+    config["retry"] = {
+        "max_retries": collage["max_retries"],
+        "retry_delay": collage["retry_delay"],
+        "show_notification": collage["show_notification"],
+    }
+
+    config["fallback"] = {
+        "mode": collage["fallback_mode"],
+        "replacement_image": collage["replacement_image"],
+    }
+
+    return config
+
+
 def prepare(data):
     changes = {}
 
@@ -131,7 +227,10 @@ def prepare(data):
             else ""
         )
 
-        path = SITE / "photobooth/services" / category / f"{name}.py"
+        if name == "acquisition_router":
+            path = SITE / "photobooth/routers/api/acquisition.py"
+        else:
+            path = SITE / "photobooth/services" / category / f"{name}.py"
 
         result = patch_backend(name, path.read_text())
         ast.parse(result)
@@ -184,27 +283,23 @@ def prepare(data):
 
     config = data / "config" / f"{NAME}.json"
 
-    if not config.exists():
-        changes[config] = json.dumps(
-            {
-                "common": {"plugin_enabled": False},
-                "retry": {
-                    "max_retries": 2,
-                    "retry_delay": 2,
-                    "show_notification": True,
-                },
-                "fallback": {
-                    "mode": "manual",
-                    "replacement_image": None,
-                },
-            },
-            indent=2,
-        ).encode()
+    current_config = (
+        json.loads(config.read_text())
+        if config.exists()
+        else {}
+    )
+
+    changes[config] = json.dumps(
+        upgrade_config(current_config),
+        indent=2,
+        ensure_ascii=False,
+    ).encode()
 
     return changes
 
 
 def transaction(changes, remove_plugin=None):
+    kiosk_was_active = kiosk_is_active()
     previous = {
         path: read_optional(path)
         for path in changes
@@ -229,6 +324,7 @@ def transaction(changes, remove_plugin=None):
             remove_plugin.rename(removed)
 
         restart()
+        restore_kiosk(kiosk_was_active)
 
     except BaseException:
         print("ERROR - Restoring previous files")
@@ -240,6 +336,7 @@ def transaction(changes, remove_plugin=None):
             write_file(path, content)
 
         restart()
+        restore_kiosk(kiosk_was_active)
         raise
 
     if removed and removed.exists():
@@ -372,6 +469,13 @@ def uninstall(data, dry_run=False):
                 raise RuntimeError(f"Backup checksum mismatch: {path}")
 
         changes[path] = original
+
+    if config.is_file():
+        changes[config] = json.dumps(
+            downgrade_config(json.loads(config.read_text())),
+            indent=2,
+            ensure_ascii=False,
+        ).encode()
 
     if dry_run:
         print(f"OK - {len(changes)} files ready for removal")

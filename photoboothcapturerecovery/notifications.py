@@ -15,13 +15,20 @@ NOTIFICATION_STYLES = {
 }
 
 
-def notify(config, event: str, *, include_recovery=False) -> bool:
+def notify(config, event: str, *, include_recovery=False,
+           media_type="collage") -> bool:
     """Send a notification without interrupting the capture workflow."""
 
     if not config.common.plugin_enabled:
         return False
 
-    if not config.retry.show_notification:
+    settings = (
+        config.single_image
+        if media_type == "image"
+        else config.collage
+    )
+
+    if not settings.enabled or not settings.show_notification:
         return False
 
     if event not in NOTIFICATION_STYLES:

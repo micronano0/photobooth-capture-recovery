@@ -1,15 +1,25 @@
 /* Photobooth Capture Recovery - Localization */
 
 const german = {
+    "Single Image": "Einzelbild",
+    "Single image": "Einzelbild",
+    "Single Image Recovery": "Einzelbild-Wiederherstellung",
+    "SingleImageRecoverySettings": "Einzelbild-Wiederherstellung",
+    "Enable single image recovery": "Wiederherstellung für Einzelbilder aktivieren",
+    "Enable recovery of failed single image captures.": "Fehlgeschlagene Einzelbildaufnahmen wiederherstellen.",
+    "Enable recovery of failed image and collage captures.": "Wiederherstellung fehlgeschlagener Einzelbild- und Collagenaufnahmen aktivieren.",
+    "Collage retries": "Collagen-Wiederholungsversuche",
+    "Collage fallback": "Collagen-Ersatzstrategie",
+    "Action after all automatic retries have failed: manual = wait for user input; abort = abort image capture.": "Vorgehensweise nach fehlgeschlagenen Einzelbild-Aufnahmeversuchen.",
     "Use null for the automatic language default. Leave empty to disable this message.": "Automatischen Standardtext verwenden oder einen eigenen Text eingeben. Ein leerer Text deaktiviert die Meldung.",
     "Photobooth Capture Recovery": "Aufnahme-Wiederherstellung",
     "Common": "Allgemein",
-    "Retry": "Wiederholungsversuche",
-    "RetrySettings": "Wiederholungsversuche",
-    "Retry Settings": "Wiederholungsversuche",
-    "Fallback": "Ersatzstrategie",
-    "FallbackSettings": "Ersatzstrategie",
-    "Fallback Settings": "Ersatzstrategie",
+    "Retry": "Collagen-Wiederholungsversuche",
+    "RetrySettings": "Collagen-Wiederholungsversuche",
+    "Retry Settings": "Collagen-Wiederholungsversuche",
+    "Fallback": "Collagen-Ersatzstrategie",
+    "FallbackSettings": "Collagen-Ersatzstrategie",
+    "Fallback Settings": "Collagen-Ersatzstrategie",
     "Notifications": "Benachrichtigungen",
     "NotificationSettings": "Benachrichtigungen",
     "Notification Settings": "Benachrichtigungen",
@@ -38,7 +48,13 @@ const german = {
     "Camera recovery message": "Meldung bei Kamera-Wiederherstellung",
     "Manual retry message": "Meldung bei manueller Wiederholung",
     "Abort message": "Meldung bei Abbruch",
-    "Leave empty to disable this message.": "Leer lassen, um diese Meldung zu deaktivieren."
+    "Leave empty to disable this message.": "Leer lassen, um diese Meldung zu deaktivieren.",
+    "Collage": "Collage",
+    "Collage Recovery": "Collagen-Wiederherstellung",
+    "CollageRecoverySettings": "Collagen-Wiederherstellung",
+    "Enable collage recovery": "Wiederherstellung für Collagen aktivieren",
+    "single_image": "Einzelbild",
+    "collage": "Collage"
 };
 
 export function recoveryIsGerman(locale) {
@@ -106,8 +122,24 @@ export function recoveryLocalizeSchema(schema, locale) {
 export function recoveryFormsI18n(locale) {
     return {
         locale: locale || "en",
-        translate: (key, fallback) =>
-            recoveryTranslate(fallback, locale)
+        translate: (key, fallback) => {
+            const normalized = String(fallback || "")
+                .toLowerCase()
+                .replace(/[_-]/g, " ")
+                .trim();
+
+            if (normalized === "single image") {
+                return recoveryIsGerman(locale)
+                    ? "Einzelbild"
+                    : "Single Image";
+            }
+
+            if (normalized === "collage") {
+                return "Collage";
+            }
+
+            return recoveryTranslate(fallback, locale);
+        }
     };
 }
 
@@ -152,7 +184,8 @@ export function recoveryIsNotification(path) {
 
 export function recoveryIsFallbackMode(path) {
     return recoveryIsConfigPage() &&
-        path === "fallback.mode";
+        ["collage.fallback_mode", "single_image.fallback_mode"]
+            .includes(String(path));
 }
 
 export function recoveryDefaultMessage(path, locale) {

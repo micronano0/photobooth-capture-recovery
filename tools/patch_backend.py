@@ -16,6 +16,7 @@ BACKENDS = (
     "picamera2",
     "acquisition",
     "processing",
+    "acquisition_router",
 )
 
 

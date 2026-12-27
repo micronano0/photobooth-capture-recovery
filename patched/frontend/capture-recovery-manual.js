@@ -154,11 +154,19 @@ function showDialog(state) {
 
     const actions = element("div", "crm-actions");
 
+    const allowed = state.allowed_decisions
+        || ["retry", "skip", "abort"];
+
+    actions.style.gridTemplateColumns =
+        `repeat(${allowed.length},minmax(0,1fr))`;
+
     for (const [decision, symbol] of [
         ["retry", "↻"],
         ["skip", "⏭"],
         ["abort", "✕"]
     ]) {
+        if (!allowed.includes(decision)) continue;
+
         const button = element(
             "button",
             "crm-button crm-" + decision
