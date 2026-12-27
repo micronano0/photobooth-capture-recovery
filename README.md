@@ -2,7 +2,7 @@
 
 **Keep your photo session alive, even when a camera capture fails.**
 
-Version 0.2.0
+Version 0.2.1
 
 A plugin for Photobooth App 9.0.0 providing automatic
 camera recovery and configurable error handling for
@@ -104,7 +104,7 @@ A full browser restart is recommended for kiosk systems.
 ## Upgrading from an earlier release
 
 Uninstall the previous version using its own uninstall
-script before installing version 0.2.0.
+script before installing version 0.2.1.
 
 Existing collage retry and fallback settings are migrated
 automatically. Single-image recovery is disabled by default.
@@ -313,4 +313,58 @@ If the administration interface displays a mixture of
 English and German labels, clear the browser cache
 manually and reload the page.
 
-Raspberry Pi validation of version 0.2.0 remains open.
+See the version 0.2.1 validation results below.
+
+---
+## Version 0.2.1 - Raspberry Pi compatibility
+
+Version 0.2.1 is a maintenance release for Photobooth App 9.0.0.
+
+### Changes
+
+- Restored the missing AdminConfigPage compatibility variant
+  for customized Raspberry Pi installations.
+- Preserved existing Overlay Analyzer, Designer and Live Collage
+  Preview integrations.
+- Retained the recovery implementation of version 0.2.0.
+
+### Raspberry Pi validation
+
+Test environment:
+
+- Raspberry Pi 4B, ARM64
+- Debian 13.8
+- Python 3.13.5
+- Photobooth App 9.0.0
+- GPhoto2 camera backend
+
+Successfully verified:
+
+- Upgrade from Capture Recovery 0.1.2 after uninstalling it.
+- Installation and uninstallation.
+- Exact restoration of the original customized admin asset.
+- Reinstallation with unchanged plugin settings.
+- Configuration migration and admin interface.
+- Normal single-image capture.
+- Recovery from an actual camera capture failure.
+- Camera release and reinitialization.
+- Automatic retry and successful image capture.
+- Subsequent successful single-image capture.
+- Preservation of all five Rclone Recovery files.
+- Active Photobooth and kiosk services.
+- No failed systemd units.
+- JavaScript, Python and shell syntax checks on chrimibox.
+
+### Remaining limitations
+
+- The practical collage regression test on Raspberry Pi was skipped.
+- Picamera2 failure recovery was not validated in this test.
+- Forced installer rollback was not tested.
+- Compatibility with other customized installations is not guaranteed.
+
+Uninstall the previously installed Capture Recovery version
+before installing version 0.2.1. Back up the configuration
+before upgrading.
+
+If the admin interface displays outdated labels, clear the
+browser cache and reload the page.

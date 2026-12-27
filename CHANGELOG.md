@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.2.1 - 2026-12-27
+
+### Fixed
+
+- Restored missing compatibility variant for customized
+  Raspberry Pi admin frontend installations.
+
+### Verified
+
+- Raspberry Pi 4B, Debian 13.8, ARM64, Python 3.13.5.
+- Upgrade, installation, uninstallation and reinstallation.
+- Actual GPhoto2 capture failure and successful automatic recovery.
+- Configuration preservation and unchanged Rclone Recovery files.
+- JavaScript, Python and shell syntax checks.
+
+### Notes
+
+- No changes to the recovery implementation of version 0.2.0.
+- Practical Raspberry Pi collage regression and Picamera2 failure
+  recovery tests remain open.
+- Uninstall the previous version before installing this release.
+
 ## 0.2.0 - 2026-12-27
 
 ### Added

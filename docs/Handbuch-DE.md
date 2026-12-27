@@ -2,7 +2,7 @@
 
 ## Benutzerhandbuch
 
-Version 0.2.0
+Version 0.2.1
 Stand: 27. Dezember 2026
 Kompatibel mit Photobooth App 9.0.0
 
@@ -396,7 +396,7 @@ Anschließend den Browser-Cache leeren.
 Zuerst die bisherige Plugin-Version mit ihrem eigenen
 Deinstallationsskript entfernen.
 
-Anschließend Version 0.2.0 installieren.
+Anschließend Version 0.2.1 installieren.
 
 Die bisherigen Collagen-Einstellungen werden automatisch
 in die neue Konfigurationsstruktur übernommen.
@@ -616,4 +616,59 @@ erforderlich sein.
 Werden deutsche und englische Texte gemischt angezeigt,
 den Browser-Cache manuell leeren und die Seite neu laden.
 
-Die Raspberry-Pi-Validierung von 0.2.0 steht noch aus.
+Siehe die Validierungsergebnisse von Version 0.2.1 weiter unten.
+
+---
+## Version 0.2.1 - Raspberry-Pi-Kompatibilität
+
+Version 0.2.1 ist ein Wartungsrelease für Photobooth App 9.0.0.
+
+### Änderungen
+
+- Fehlende AdminConfigPage-Kompatibilitätsvariante für
+  angepasste Raspberry-Pi-Installationen wieder aufgenommen.
+- Bestehende Integrationen von Overlay Analyzer, Designer
+  und Live Collage Preview bleiben erhalten.
+- Recovery-Implementierung von Version 0.2.0 beibehalten.
+
+### Raspberry-Pi-Validierung
+
+Testumgebung:
+
+- Raspberry Pi 4B, ARM64
+- Debian 13.8
+- Python 3.13.5
+- Photobooth App 9.0.0
+- GPhoto2-Kamerabackend
+
+Erfolgreich geprüft:
+
+- Upgrade von Capture Recovery 0.1.2 nach Deinstallation.
+- Installation und Deinstallation.
+- Exakte Wiederherstellung der angepassten Admin-Originaldatei.
+- Neuinstallation mit unveränderten Plugin-Einstellungen.
+- Konfigurationsmigration und Admin-Oberfläche.
+- Normale Einzelbildaufnahme.
+- Wiederherstellung nach einem echten Kamerafehler.
+- Freigabe und Neuinitialisierung der Kamera.
+- Automatische Wiederholung mit erfolgreicher Aufnahme.
+- Nachfolgende erfolgreiche Einzelbildaufnahme.
+- Alle fünf Rclone-Recovery-Dateien unverändert.
+- Photobooth- und Kiosk-Dienst aktiv.
+- Keine fehlerhaften Systemd-Dienste.
+- JavaScript-, Python- und Shell-Syntaxprüfung auf chrimibox.
+
+### Verbleibende Einschränkungen
+
+- Der praktische Collagen-Regressionstest auf dem Raspberry Pi
+  wurde übersprungen.
+- Die Picamera2-Fehlerwiederherstellung wurde nicht validiert.
+- Ein erzwungener Installer-Rollback wurde nicht getestet.
+- Andere angepasste Installationen sind nicht automatisch kompatibel.
+
+Vor der Installation von Version 0.2.1 muss eine bereits
+installierte Capture-Recovery-Version deinstalliert werden.
+Die Konfiguration sollte vor dem Upgrade gesichert werden.
+
+Bei veralteten Beschriftungen in der Admin-Oberfläche
+den Browser-Cache löschen und die Seite neu laden.
